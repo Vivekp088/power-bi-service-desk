@@ -1,9 +1,38 @@
-# Service desk performance
-**Vivek Patel · Power BI Project · Power Query · DAX · Python · SQLite**
+<div align="center">
 
-A simulated January–June 2026 service desk with 600 tickets. The question is where to investigate missed resolution targets first. The generator intentionally makes device tickets harder. These findings describe the sample only.
+# Service Desk Analytics & Intelligence
 
-## Executive summary
+**From support tickets to database-backed operational decisions.**
+
+Vivek Patel · Business intelligence · Data engineering · Database administration
+
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-Warehouse-003B57?logo=sqlite)
+![Oracle](https://img.shields.io/badge/Oracle-SQL%20lab-F80000)
+![Power BI](https://img.shields.io/badge/Power%20BI-PBIP-F2C811)
+[![Checks](https://github.com/Vivekp088/power-bi-service-desk/actions/workflows/checks.yml/badge.svg)](https://github.com/Vivekp088/power-bi-service-desk/actions/workflows/checks.yml)
+
+[Architecture](docs/architecture.md) · [DBA labs](docs/database-labs.md) · [Kaggle guide](docs/kaggle.md) · [EDA notebook](notebooks/01_service_desk_eda.ipynb) · [SQL exercises](sql/analysis.sql)
+
+</div>
+
+Independent portfolio project developed with AI assistance, motivated by IT support and operational reporting. The 600-ticket synthetic benchmark is preserved across a normalized SQL warehouse, a filterable Streamlit dashboard, Jupyter analysis and an editable Power BI report.
+
+## Launch the application
+
+Python 3.10+ (3.12 recommended). Clone or download the repository.
+
+```sh
+python warehouse.py
+python verify_database.py
+python -m pip install -r requirements.txt
+python -m streamlit run dashboard.py --server.address 127.0.0.1
+```
+
+Open the local URL printed by Streamlit. Filter queue, priority and month; inspect SLA, backlog, misses, duration and ticket detail; export filtered CSV. The database build refuses to overwrite existing files. The core warehouse and tests require only Python.
+
+## Executive benchmark
 
 | Queue | Resolved | Open | Within target | Compliance |
 | --- | ---: | ---: | ---: | ---: |
@@ -13,50 +42,60 @@ A simulated January–June 2026 service desk with 600 tickets. The question is w
 | Applications | 149 | 15 | 126 | 84.6% |
 | **Total** | **545** | **55** | **421** | **77.2%** |
 
-Devices accounts for 52 of 124 misses (41.9%). I would sample those tickets by priority and collect assignment and waiting timestamps before recommending changes to staffing. These data cannot distinguish delayed assignment from missing parts.
+Devices contributes 52 of 124 misses (41.9%). Investigate sample tickets by priority and collect assignment and waiting timestamps before making staffing changes. The data is intentionally synthetic.
 
-## Open the report
+## Project surfaces
 
-1. Download the whole project folder, preserving both ServiceDesk subdirectories. Open [ServiceDesk.pbip](ServiceDesk.pbip) in Power BI Desktop with project and enhanced report support. The report entry point is [definition.pbir](ServiceDesk.Report/definition.pbir).
-2. Refresh the model. The Power Query partition reads an embedded copy of [tickets.csv](tickets.csv), so there is no personal file path, connection string or gateway.
-3. Check the four cards against [benchmark.csv](benchmark.csv). Expect 600 tickets, 55 open, 77.2% compliance and 8.8% reopened.
-4. Select Devices on the compliance chart. Inspect the related visuals, then clear the selection. The expected queue counts are above. Check the monthly trend and priority breakdown before interpreting the aggregate.
+| Surface | Skills |
+| --- | --- |
+| [Power BI project](ServiceDesk.pbip) | DAX, Power Query, interactive business reporting |
+| [Streamlit](dashboard.py) | SQL-backed filters, visualizations, CSV export |
+| [Jupyter EDA](notebooks/01_service_desk_eda.ipynb) | pandas, cleaning, distributions, SQL and charts |
+| [External Kaggle adapter](notebooks/02_kaggle_external_eda.ipynb) | Source provenance, separate categorical profiling |
+| [SQLite](warehouse.py) | ETL, normalized schema, transactions, constraints |
+| [PostgreSQL](docs/database-labs.md) | Docker, SQL, query plans, grants, backup workflow |
+| [Oracle](sql/oracle/schema.sql) | Dialect-specific DDL, Python loader, catalog/plan exercises |
+| [DBA utilities](dba.py) | Integrity checks, verified SQLite backup and restore |
+| [SQL analysis](sql/analysis.sql) | Joins, CTEs, windows, ranking, aggregation and KPIs |
 
-## Where the calculation can go wrong
+## Data pipeline
 
-Dividing 421 by 600 yields 70.2%. That treats every open ticket as a failure. The defined KPI covers resolved tickets only, so the correct denominator is 545. An unweighted mean of queue percentages is also wrong when queue sizes differ. The report divides counts in the current filter context.
+```mermaid
+flowchart LR
+ A[Seeded CSV] --> B[Validated ETL]
+ B --> C[Relational warehouse]
+ C --> D[SQL KPI views]
+ D --> E[Dashboard]
+ A --> F[Power BI]
+ A --> G[Jupyter / Kaggle]
+ C --> H[Backup and restore]
+```
+
+## Engineering decisions
+
+The correct SLA denominator is 545 resolved tickets, not all 600. Using 421/600 incorrectly produces 70.2%; the weighted resolved-only calculation is 77.2%. Open workload is separate, and equality counts within target. Filters with no resolved tickets show no rate.
+
+The warehouse has a ticket fact and queue, priority and month dimensions. It enforces referential integrity, uses explicit transactions, and refuses destructive reloads. SQL views share definitions across engines. The [data dictionary](data/README.md) explains scope and source.
+
+## Power BI
+
+Download the full project folder, open ServiceDesk.pbip in Windows Power BI Desktop with project/enhanced report support and refresh. The embedded CSV matches the original source. Check cards against benchmark.csv and exercise the report filters. Existing model/visual sources are unchanged. Desktop rendering remains a manual acceptance step; no packaged PBIX is supplied.
 
 ```dax
 SLA compliance = DIVIDE([Within target], [Resolved])
 ```
 
-The [model](ServiceDesk.SemanticModel/model.bim) excludes blank durations and counts equality as within target. A filter with no resolutions should show a blank rate. The 55 open tickets remain visible as a separate operational risk.
-
-## Reproduce and audit
-
-Run from this folder using Python 3.10+. No extra dependencies.
+## Validation
 
 ```sh
 python check.py
+python -m unittest -v
 ```
 
-[check.py](check.py) checks the embedded CSV against the source, primary keys, status consistency, rollups and eight visual field bindings. It uses [SQLite](audit.sql) as an independent arithmetic check. [build.py](build.py) regenerates the sample and project with seed 42. Run it in a copy because it overwrites generated files and any manual visual edits.
+CI covers the original PBIP consistency check, SQLite warehouse and restore drill, PostgreSQL benchmark and analytical queries, and execution of the primary notebook. The external notebook runs its no-data template in CI, not a downloaded Kaggle dataset. Oracle scripts need separate execution in an authorized instance. Review CI status before relying on the release.
 
-| Field | Definition |
-| --- | --- |
-| TicketID | Synthetic unique ticket number |
-| OpenedMonth | Month opened, not month resolved |
-| Queue | Assigned support function |
-| Priority | P1, P2 or P3 with illustrative 4, 12 or 24 hour targets |
-| Status | Open or Resolved at the sample cutoff |
-| Hours | Elapsed resolution hours, blank for open tickets |
-| TargetHours | Priority-specific maximum elapsed hours |
-| Reopened | Binary marker among resolved tickets |
+## Scope
 
-**Validation boundary.** The sample and model references have been checked independently of Power BI. Opening the report, refreshing DAX and verifying interactions in Windows Power BI Desktop remain acceptance steps. This is editable project source, not a packaged PBIX.
+Synthetic educational data, not real employer or customer records. No external dataset redistribution, Kaggle publication, production DB access, Oracle runtime verification or Power BI Desktop test is claimed. The optional external notebook stays separate from SLA metrics. The original generator build.py can overwrite generated Power BI files; run only in a copy.
 
-[Portfolio](https://github.com/Vivekp088)
-
-## Validation notes
-
-The initial generator pointed at two incorrect schema paths for the project entry and version metadata. I corrected the paths and rechecked 15 JSON documents against the [Microsoft published schemas](https://github.com/microsoft/json-schemas/tree/main/fabric). This includes the project entry, report and model descriptors, version, report, page metadata, page and eight visual definitions. The model.bim file was checked separately for embedded CSV consistency and field references. Schema validation cannot substitute for a Desktop rendering test.
+[Portfolio](https://vivekp088.github.io/) · [Original benchmark](benchmark.csv) · [Architecture](docs/architecture.md)

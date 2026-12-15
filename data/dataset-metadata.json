@@ -1,0 +1,10 @@
+{
+  "title": "Synthetic Service Desk SLA Benchmark",
+  "subtitle": "600 reproducible fictional IT service tickets",
+  "id": "REPLACE_WITH_KAGGLE_USERNAME/synthetic-service-desk-sla-benchmark",
+  "licenses": [
+    {
+      "name": "CC0-1.0"
+    }
+  ]
+}

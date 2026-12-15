@@ -5,6 +5,7 @@ permissions:
 jobs:
   reproduce:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-2025]
     runs-on: ${{ matrix.os }}
@@ -15,5 +16,52 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Validate service desk totals
-        run: python check.py
+      - run: python check.py
+      - run: python -m unittest -v
+      - run: python warehouse.py
+      - run: python verify_database.py
+  notebook:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: jupyter nbconvert --to notebook --execute notebooks/01_service_desk_eda.ipynb --output executed.ipynb
+      - run: jupyter nbconvert --to notebook --execute notebooks/02_kaggle_external_eda.ipynb --output external-template-executed.ipynb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: executed-notebooks
+          path: notebooks/*executed.ipynb
+  postgres:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: service_desk
+          POSTGRES_USER: lab_owner
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U lab_owner -d service_desk" --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://lab_owner:ci-only@localhost:5432/service_desk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install "psycopg[binary]>=3.2,<4"
+      - name: Provision schema and load
+        run: |
+          python -c "import os,psycopg; from pathlib import Path; c=psycopg.connect(os.environ['DATABASE_URL']); c.execute(Path('sql/schema.sql').read_text()); c.commit(); c.close()"
+          python warehouse.py --engine postgres
+          python verify_database.py --engine postgres
+      - name: Validate analytical queries
+        run: python -c "import os,psycopg; from pathlib import Path; c=psycopg.connect(os.environ['DATABASE_URL']); [c.execute(s).fetchall() for s in Path('sql/analysis.sql').read_text().split(';') if s.strip()]; c.close()"
