@@ -4,10 +4,11 @@ import sqlite3
 from contextlib import closing
 import pandas as pd
 import streamlit as st
+from warehouse import export_csv
 
 st.set_page_config(page_title="Service Desk Intelligence",layout="wide")
 st.title("Service Desk Intelligence")
-st.caption("Vivek Patel · Synthetic benchmark · ITSM / Business intelligence")
+st.caption("Vivek Patel · ITSM / Business intelligence")
 db=Path(__file__).resolve().with_name("warehouse.sqlite")
 if not db.exists():
     st.error("Build the warehouse first: python warehouse.py")
@@ -16,6 +17,11 @@ if not db.exists():
 def query(sql,params=()):
     with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
         return pd.read_sql_query(sql,conn,params=params)
+try:
+    metadata=query("SELECT source_label,normalized_sha256 FROM dataset_metadata")
+    st.caption("Dataset: "+str(metadata.iloc[0]["source_label"])+" | normalized digest "+str(metadata.iloc[0]["normalized_sha256"]))
+except (sqlite3.Error,pd.errors.DatabaseError,IndexError,KeyError):
+    st.caption("Dataset: provenance unavailable (older warehouse); rebuild separately to record identity.")
 q=st.sidebar.multiselect("Queue",["Applications","Connectivity","Devices","Identity"],default=["Applications","Connectivity","Devices","Identity"])
 p=st.sidebar.multiselect("Priority",["P1","P2","P3"],default=["P1","P2","P3"])
 months=query("SELECT month_key FROM month_dim ORDER BY month_key")["month_key"].tolist()
@@ -54,4 +60,4 @@ else:
     st.info("No resolved tickets in this selection.")
 st.subheader("Ticket detail")
 st.dataframe(data,hide_index=True)
-st.download_button("Download filtered CSV",data.to_csv(index=False).encode(),"filtered-tickets.csv","text/csv")
+st.download_button("Download filtered CSV",export_csv([(r.ticket_id,r.month_key,r.queue_name,r.priority_code,r.status,None if pd.isna(r.hours) else r.hours,r.target_hours,r.reopened) for r in data.itertuples(index=False)]).encode("utf-8"),"filtered-tickets.csv","text/csv")

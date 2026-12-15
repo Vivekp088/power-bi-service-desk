@@ -1,0 +1,3 @@
+# Report book refinement
+
+The report opens directly on a filtered executive view. Separate pages expose SLA and priority, individual tickets and data quality. Target sensitivity is a what-if calculation only and never changes official benchmark KPIs or exports. Streamlit exports canonical ticket columns with integer hours and empty open hours, so the browser and warehouse accept the same file. SQLite metadata records normalized data identity and marks datasets matching the checked-in synthetic benchmark; other imports are unverified. Older warehouses explicitly display unknown provenance. SQL still executes in the local warehouse and Streamlit, not the static website. Oracle and Power BI Desktop acceptance remain manual; no external real ticket dataset claimed.
