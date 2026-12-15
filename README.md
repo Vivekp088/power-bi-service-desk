@@ -21,9 +21,9 @@ Vivek Patel · Business intelligence · Data engineering · Database administrat
 
 I built Service Desk Analytics & Intelligence to investigate how support-ticket data can inform operational decisions through validated data pipelines, relational databases and business intelligence reporting. The project combines a 600-ticket synthetic benchmark, SQL warehouse, Python, Streamlit, Jupyter and an editable Power BI report to analyze service-level compliance, unresolved workload and queue performance. Its purpose is to make metrics reproducible across tools while documenting data limitations and database administration practices.
 
-## Browser analytics workspace
+## Analytics report book v2.1
 
-Run `python -m http.server 8080 --bind 127.0.0.1 --directory site` and open http://127.0.0.1:8080. Filter KPIs by queue, priority and opening cohort, inspect misses, paginate ticket detail, download filtered CSV or import a schema-compatible unquoted CSV locally. The browser uses JavaScript, not embedded Power BI or SQL execution; its metrics are checked against SQLite across 140 filter combinations. The Streamlit app and database labs run separately. See the [engineering failure journal](docs/failure-journal.md).
+Run `python -m http.server 8080 --bind 127.0.0.1 --directory site` and open http://127.0.0.1:8080. Use executive, SLA, ticket and data-quality pages; filter by queue, priority and opening cohort; inspect priority heatmaps and target sensitivity; download filtered CSV or import a schema-compatible unquoted CSV locally. Streamlit now exports the canonical schema accepted by the browser. New SQLite warehouses record a normalized dataset identity and distinguish the benchmark-equivalent dataset from unverified imports. [Methods and database lab](site/guide.html). The browser uses JavaScript, not embedded Power BI or SQL execution; its metrics are checked against SQLite across 140 filter combinations. The Streamlit app and database labs run separately. See the [engineering failure journal](docs/failure-journal.md).
 
 ## Launch the application
 

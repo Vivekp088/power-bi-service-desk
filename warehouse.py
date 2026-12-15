@@ -1,6 +1,8 @@
 """Validated ETL for the original synthetic service-desk benchmark."""
 import argparse
 import csv
+import io
+import json
 import hashlib
 import os
 from pathlib import Path
@@ -50,6 +52,20 @@ def read_rows(path):
         raise ValueError("Dataset empty")
     return rows
 
+def export_csv(rows):
+    """Canonical eight-column export of ticket_detail rows in selected order."""
+    out=io.StringIO(newline="")
+    writer=csv.writer(out,lineterminator="\r\n")
+    writer.writerow(FIELDS)
+    for row in rows:
+        i,month,queue,priority,status,hours,target,reopened=row
+        writer.writerow([int(i),month,queue,priority,status,"" if hours is None else int(hours),int(target),int(reopened)])
+    return out.getvalue()
+
+def dataset_identity(rows):
+    """Digest normalized data, independent of CSV formatting and row order."""
+    return hashlib.sha256(json.dumps(sorted(rows),separators=(",",":"),ensure_ascii=True).encode("ascii")).hexdigest()
+
 def populate(conn, rows, dialect="sqlite"):
     if dialect not in {"sqlite","postgres","oracle"}:
         raise ValueError("Unsupported database")
@@ -82,6 +98,11 @@ def build_sqlite(source,destination):
             conn.execute("PRAGMA foreign_keys=ON")
             conn.executescript((ROOT/"sql/schema.sql").read_text())
             populate(conn,rows)
+            identity=dataset_identity(rows)
+            source_label="matches synthetic benchmark" if identity==dataset_identity(read_rows(ROOT/"tickets.csv")) else "unverified import"
+            with conn:
+                conn.execute("CREATE TABLE dataset_metadata (source_label TEXT NOT NULL, normalized_sha256 TEXT NOT NULL)")
+                conn.execute("INSERT INTO dataset_metadata VALUES (?,?)",(source_label,identity))
             assert conn.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
             assert not conn.execute("PRAGMA foreign_key_check").fetchall()
         finally:
