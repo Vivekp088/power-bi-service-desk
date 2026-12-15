@@ -15,7 +15,11 @@ Vivek Patel · Business intelligence · Data engineering · Database administrat
 
 [Architecture](docs/architecture.md) · [DBA labs](docs/database-labs.md) · [Kaggle guide](docs/kaggle.md) · [EDA notebook](notebooks/01_service_desk_eda.ipynb) · [SQL exercises](sql/analysis.sql)
 
+[Launch app](https://vivekp088.github.io/work/bi/) · [Field guide](https://vivekp088.github.io/work/bi/guide.html) · [All applications](https://vivekp088.github.io/apps/)
+
 </div>
+
+Choose **Service brief · TXT** to download a dated plain-text snapshot of the current view. Open tickets are excluded from the SLA denominator. The target adjustment is a scenario only. Check the file for sensitive details before sharing.
 
 ## Abstract
 

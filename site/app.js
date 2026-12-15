@@ -15,3 +15,32 @@ function restore(){epoch++;data=E.parse(SERVICE_DESK_CSV);$("file").value="";$("
 for(const k of ["queue","priority","month"])$(k).addEventListener("change",render);$("reset").addEventListener("click",()=>{for(const k of ["queue","priority","month"])$(k).value="all";$("detail").value="all";render();});$("restore").addEventListener("click",restore);$("detail").addEventListener("change",()=>{page=0;detail();});$("prev").addEventListener("click",()=>{page--;detail();});$("next").addEventListener("click",()=>{page++;detail();});
 $("file").addEventListener("change",async()=>{const f=$("file").files[0];if(!f)return;const e=++epoch;try{if(f.size>2*1024*1024)throw Error("CSV limit: 2 MiB");const rows=E.parse(await f.text());if(e!==epoch)return;data=rows;$("origin").textContent="Local import / provenance unverified";setOptions();$("detail").value="all";render();msg("Imported "+data.length+" tickets locally.");}catch(err){if(e!==epoch)return;msg("Import rejected: "+err.message+". Previous dataset retained.",true);}});
 $("export").addEventListener("click",()=>{const u=URL.createObjectURL(new Blob([E.csv(current)],{type:"text/csv"}));const a=el("a");a.href=u;a.download="filtered-tickets.csv";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});for(const b of document.querySelectorAll("[data-page]"))b.addEventListener("click",()=>showPage(b.dataset.page));$("factor").addEventListener("input",whatif);restore();
+
+// Export a point-in-time brief from the same values currently displayed.
+(() => {
+ const trigger = document.createElement('button');
+ trigger.type='button';
+ trigger.id='brief-download';
+ trigger.textContent='Service brief · TXT';
+ trigger.className='secondary';
+ document.getElementById('export').after(trigger);
+ const sections=[["origin", "Source"], ["queue", "Queue"], ["priority", "Priority"], ["month", "Opening month"], ["tickets", "Tickets"], ["resolved", "Resolved"], ["open", "Open at cutoff"], ["sla", "Resolved SLA"], ["reopened", "Reopened rate"], ["avg", "Average hours"], ["insight", "Investigation"], ["whatif", "Hypothetical target change"]];
+ function read(id) {
+  const node=document.getElementById(id);
+  if(node instanceof HTMLSelectElement)return node.selectedOptions[0]?.textContent;
+  if(node.matches('textarea,input'))return node.value;
+  if(node.matches('ol,ul'))return Array.from(node.children,li=>'- '+li.textContent).join('\n');
+  if(node.matches('tbody'))return Array.from(node.rows,row=>Array.from(row.cells,c=>c.textContent).join(' / ')).join('\n');
+  return node.textContent;
+ }
+ trigger.addEventListener('click',()=>{
+  const now=new Date().toISOString();
+  const lines=['Service brief',now,'Open tickets are excluded from the SLA denominator. The target adjustment is a scenario only.'];
+  for(const [id,label] of sections)lines.push('',label.toUpperCase(),read(id)?.trim()||'—');
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/plain;charset=utf-8'}));
+  link.download='bi-'+now.slice(0,10)+'.txt';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+ });
+})();
