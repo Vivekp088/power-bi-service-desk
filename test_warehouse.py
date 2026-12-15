@@ -1,4 +1,5 @@
 import csv
+from contextlib import closing
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -6,6 +7,7 @@ import unittest
 from warehouse import ROOT,build_sqlite,read_rows,populate
 from verify_database import verify
 from dba import copy_database,health
+from run_queries import analysis_statements
 
 class WarehouseTests(unittest.TestCase):
     def setUp(self):
@@ -15,16 +17,16 @@ class WarehouseTests(unittest.TestCase):
         self.db=self.dir/"warehouse.sqlite"
         build_sqlite(ROOT/"tickets.csv",self.db)
     def test_benchmark(self):
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db:
             self.assertEqual(verify(db)["All"][:4],(600,545,55,421))
             self.assertEqual(health(db),600)
     def test_duplicate_load_rolls_back(self):
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db:
             with self.assertRaises(sqlite3.IntegrityError):
                 populate(db,read_rows(ROOT/"tickets.csv"))
             self.assertEqual(health(db),600)
     def test_constraints(self):
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db:
             db.execute("PRAGMA foreign_keys=ON")
             for vals in [(9999,"2026-01",99,"P1","Resolved",2,0),(9999,"2026-01",1,"P1","Open",2,0)]:
                 with self.assertRaises(sqlite3.IntegrityError):
@@ -34,7 +36,7 @@ class WarehouseTests(unittest.TestCase):
         restored=self.dir/"restored.sqlite"
         self.assertEqual(copy_database(self.db,backup),600)
         self.assertEqual(copy_database(backup,restored),600)
-        with sqlite3.connect(restored) as db: verify(db)
+        with closing(sqlite3.connect(restored)) as db: verify(db)
         with self.assertRaises(FileExistsError): copy_database(self.db,backup)
     def test_invalid_input(self):
         with (ROOT/"tickets.csv").open(newline="") as f: rows=list(csv.reader(f))
@@ -46,6 +48,6 @@ class WarehouseTests(unittest.TestCase):
     def test_no_overwrite(self):
         with self.assertRaises(FileExistsError): build_sqlite(ROOT/"tickets.csv",self.db)
     def test_analysis_queries(self):
-        with sqlite3.connect(self.db) as db:
-            for stmt in (ROOT/"sql/analysis.sql").read_text().split(";"):
+        with closing(sqlite3.connect(self.db)) as db:
+            for stmt in analysis_statements():
                 if stmt.strip(): db.execute(stmt).fetchall()

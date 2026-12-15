@@ -1,19 +1,20 @@
 """Streamlit read-only dashboard over the SQLite warehouse."""
 from pathlib import Path
 import sqlite3
+from contextlib import closing
 import pandas as pd
 import streamlit as st
 
 st.set_page_config(page_title="Service Desk Intelligence",layout="wide")
 st.title("Service Desk Intelligence")
 st.caption("Vivek Patel · Synthetic benchmark · ITSM / Business intelligence")
-db=Path("warehouse.sqlite").resolve()
+db=Path(__file__).resolve().with_name("warehouse.sqlite")
 if not db.exists():
     st.error("Build the warehouse first: python warehouse.py")
     st.stop()
 
 def query(sql,params=()):
-    with sqlite3.connect(db.as_uri()+"?mode=ro",uri=True) as conn:
+    with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
         return pd.read_sql_query(sql,conn,params=params)
 q=st.sidebar.multiselect("Queue",["Applications","Connectivity","Devices","Identity"],default=["Applications","Connectivity","Devices","Identity"])
 p=st.sidebar.multiselect("Priority",["P1","P2","P3"],default=["P1","P2","P3"])
@@ -47,7 +48,10 @@ st.caption("Open at cutoff by opening cohort, not historical backlog.")
 st.subheader("Queue summary")
 st.dataframe(queue,hide_index=True)
 st.subheader("Resolution duration")
-st.bar_chart(data.dropna(subset=["hours"]).groupby("hours").size().rename("resolved tickets"))
+if resolved:
+    st.bar_chart(data.dropna(subset=["hours"]).groupby("hours").size().rename("resolved tickets"))
+else:
+    st.info("No resolved tickets in this selection.")
 st.subheader("Ticket detail")
 st.dataframe(data,hide_index=True)
 st.download_button("Download filtered CSV",data.to_csv(index=False).encode(),"filtered-tickets.csv","text/csv")

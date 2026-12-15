@@ -1,7 +1,8 @@
 """Run in the repository root after building the benchmark warehouse."""
 from streamlit.testing.v1 import AppTest
+from pathlib import Path
 
-app=AppTest.from_file("dashboard.py", default_timeout=30).run()
+app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/"dashboard.py"), default_timeout=30).run()
 assert not app.exception, app.exception
 metrics={m.label:m.value for m in app.metric}
 assert metrics=={"Tickets":"600","Resolved":"545","Open workload":"55","SLA compliance":"77.2%"},metrics

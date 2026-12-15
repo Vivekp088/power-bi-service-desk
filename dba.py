@@ -1,5 +1,6 @@
 """SQLite backup, integrity verification, query plan and restore drill."""
 import argparse
+from contextlib import closing
 from pathlib import Path
 import sqlite3
 from verify_database import verify
@@ -16,7 +17,7 @@ def health(conn):
 
 def copy_database(source,destination):
     target=Path(destination)
-    with readonly(source) as src:
+    with closing(readonly(source)) as src:
         count=health(src)
         with target.open("xb"):
             pass
@@ -44,7 +45,7 @@ def main():
             p.error("A new destination path is required")
         print(f"Copied and verified {copy_database(a.source,a.destination)} rows")
     else:
-        with readonly(a.source) as db:
+        with closing(readonly(a.source)) as db:
             if a.action=="health":
                 print(f"Integrity OK; {health(db)} tickets")
                 verify(db)
