@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Engineering · Service Desk Data Lab</title>
+    <link rel="stylesheet" href="field.css" />
+    <script defer src="engine.js"></script>
+    <script defer src="data.js"></script>
+    <script defer src="pipeline.js"></script>
+  </head>
+  <body class="field">
+    <header>
+      <a href="index.html">← Service Desk Data Lab</a><a href="#bench">Local lab</a
+      ><a href="guide.html#faq">FAQ</a
+      ><a href="https://github.com/Vivekp088/power-bi-service-desk">Repository ↗</a>
+    </header>
+    <main>
+      <small>DATA ENGINEERING / OPERATIONS RESEARCH</small>
+      <h1>From tickets to decisions</h1>
+      <p>
+        Should a manager staff the busiest queue or investigate a smaller queue with longer waits?
+        Build a dataset, compare distributions and test a prediction on a later month.
+      </p>
+      <section>
+        <h2>01 / Ingest and validate</h2>
+        <p>
+          Begin with 600 synthetic tickets or load a compatible CSV locally. Every row represents
+          one ticket. An open ticket has no resolution time. Try a duplicate to see why a failed
+          load should preserve the previous dataset.
+        </p>
+        <div class="bar">
+          <label>Import CSV <input type="file" id="file" accept=".csv" /></label
+          ><button id="bad">Test duplicate ID</button><button id="restore">Restore example</button
+          ><button class="primary" id="csv">Export clean CSV</button>
+        </div>
+        <output id="quality"></output><a href="datasets.html">Schema and practice files →</a>
+      </section>
+      <section>
+        <h2>02 / Explore the distribution</h2>
+        <div class="bar">
+          <label
+            >Group by
+            <select id="dimension">
+              <option value="queue">Queue</option>
+              <option value="priority">Priority</option>
+              <option value="month">Opening month</option>
+            </select></label
+          >
+          <label
+            >Measure
+            <select id="metric">
+              <option>Ticket volume</option>
+              <option>Open count</option>
+              <option>Median hours</option>
+              <option>90th percentile hours</option>
+              <option>Reopened count</option>
+            </select></label
+          >
+        </div>
+        <div class="scroll" role="region" aria-label="Grouped observations" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th>Group</th>
+                <th>Tickets</th>
+                <th>Resolved</th>
+                <th id="unit">Value</th>
+                <th>Relative to largest</th>
+              </tr>
+            </thead>
+            <tbody id="groups"></tbody>
+          </table>
+        </div>
+        <p>
+          Durations use resolved tickets only. The median describes a typical case. The 90th
+          percentile uses the nearest rank to reveal longer waits. Compare both before recommending
+          a change.
+        </p>
+        <details>
+          <summary>See the equivalent volume query for the warehouse</summary>
+          <pre id="query"></pre>
+          Run in SQLite or PostgreSQL after loading the database. Browser calculations use
+          JavaScript.
+        </details>
+      </section>
+      <section id="model">
+        <h2>03 / Test a prediction</h2>
+        <p>
+          Estimate resolution hours from fields available when the ticket opens. Train on earlier
+          opening months and hold out the latest month. Compare mean absolute error in hours with a
+          single historical median. Lower is better.
+        </p>
+        <label
+          >Predict by
+          <select id="feature">
+            <option value="priority">Priority</option>
+            <option value="queue">Queue</option>
+            <option value="both">Queue and priority</option>
+          </select></label
+        ><output id="score"></output>
+        <p>
+          New groups use the global training median. Open tickets are excluded, which can bias the
+          result toward shorter waits. No resolution timestamps are available to validate what was
+          known on a specific date. This is a retrospective exercise.
+        </p>
+      </section>
+      <section id="bench">
+        <h2>04 / Build a local warehouse</h2>
+        <p>
+          Download the repository and open a terminal there. Start with SQLite. Use a fresh
+          directory for each build. Put an exported CSV at <code>clean.csv</code> to use your own
+          data in the first command.
+        </p>
+        <pre>
+python warehouse.py --source clean.csv
+python dba.py health warehouse.sqlite
+python dba.py explain warehouse.sqlite
+python dba.py backup warehouse.sqlite snapshot.sqlite
+python dba.py restore snapshot.sqlite restored.sqlite
+python verify_database.py --database restored.sqlite</pre>
+        <p>
+          Omit <code>--source clean.csv</code> for the benchmark. Compare the restored fact count
+          and queue totals with the originals. Inspect
+          <a href="https://github.com/Vivekp088/power-bi-service-desk/blob/main/sql/schema.sql"
+            >fact tables, dimensions and constraints</a
+          >
+          and
+          <a href="https://github.com/Vivekp088/power-bi-service-desk/blob/main/sql/analysis.sql"
+            >SQL joins, rankings and windows</a
+          >.
+        </p>
+        <details>
+          <summary>PostgreSQL administration</summary>
+          <p>
+            Follow the
+            <a
+              href="https://github.com/Vivekp088/power-bi-service-desk/blob/main/docs/database-labs.md"
+              >database setup guide</a
+            >
+            for Docker and the local connection environment. Use a dedicated lab database. Compare
+            query plans and verify read-only access.
+          </p>
+          <pre>
+docker compose up -d --wait
+python -m pip install -r requirements-db.txt
+python warehouse.py --engine postgres
+python verify_database.py --engine postgres</pre>
+        </details>
+        <h2>05 / Publish the findings</h2>
+        <p>
+          With the SQLite database ready, run the workbook build below. It also writes a flat CSV
+          for Tableau and a model scorecard. Use a fresh output directory.
+        </p>
+        <pre>
+python -m pip install openpyxl
+python analysis_pack.py</pre>
+        <p>
+          <a
+            href="https://github.com/Vivekp088/power-bi-service-desk/blob/main/notebooks/01_service_desk_eda.ipynb"
+            >Jupyter exploration</a
+          >
+          ·
+          <a
+            href="https://github.com/Vivekp088/power-bi-service-desk/blob/main/notebooks/03_resolution_model.ipynb"
+            >Python model notebook</a
+          >
+          ·
+          <a href="https://github.com/Vivekp088/power-bi-service-desk/blob/main/ServiceDesk.pbip"
+            >Power BI project</a
+          >
+          ·
+          <a
+            href="https://github.com/Vivekp088/power-bi-service-desk/blob/main/docs/visual-analysis.md"
+            >Excel and Tableau exercise</a
+          >
+          · <a href="index.html#top">Browser dashboard</a>
+        </p>
+        <p>
+          Deliver a one-page brief with a workload chart, a duration comparison, a model limitation
+          and one decision you would revisit with better data.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

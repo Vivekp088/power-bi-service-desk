@@ -1,6 +1,10 @@
 <div align="center">
 
-# Service Desk Insights
+# Service Desk Data Lab
+
+Follow a ticket from raw CSV to a verified warehouse, a predictive model and a decision.
+
+[Build the data pipeline](https://vivekp088.github.io/work/bi/pipeline.html) · [Local exercise](https://vivekp088.github.io/work/bi/pipeline.html#bench)
 
 **From support tickets to database-backed operational decisions.**
 
@@ -117,3 +121,12 @@ Synthetic educational data, not real employer or customer records. No external d
 ## Data library
 
 Open [site/datasets.html](site/datasets.html) for the original 600-ticket benchmark, generated 5,000 and 20,000-ticket teaching files, direct dashboard links and an import walkthrough. The public UCI dataset (Amaral, Fantinato & Peres, 2018, DOI 10.24432/C57S4H, CC BY 4.0) is processed separately with `prepare_uci.py` into an incident-level CSV for Power BI. Latest valid update per incident; ties retain the last input row, missing/invalid update times are excluded, and elapsed hours are wall-clock rather than business hours. Source SLA flags are preserved without assigning synthetic targets. The public adapter is tested with a fixture; actual full UCI execution must be verified separately.
+
+## Model, compare and publish
+
+After loading SQLite, run the [resolution-time notebook](notebooks/03_resolution_model.ipynb) and [visual analysis exercise](docs/visual-analysis.md). Compare holdout error before choosing a model. Build the Excel workbook and Tableau data source from the same warehouse with the commands below. The notebook workflow also publishes the benchmark files as an analysis-pack artifact.
+
+```sh
+python -m pip install openpyxl
+python analysis_pack.py
+```
