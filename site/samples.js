@@ -1,0 +1,5 @@
+(function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.AnalyticsSamples=api;})(globalThis,function(){
+"use strict";
+const sizes={practice:5000,large:20000};
+function get(name){if(!Object.hasOwn(sizes,name))throw Error("Unknown dataset");let seed=42;function rnd(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n);}const rows=["TicketID,OpenedMonth,Queue,Priority,Status,Hours,TargetHours,Reopened"];for(let i=1;i<=sizes[name];i++){const month="2026-"+String(1+rnd(12)).padStart(2,"0"),queue=["Applications","Connectivity","Devices","Identity"][rnd(4)],priority=["P1","P2","P3"][rnd(3)],target={P1:4,P2:12,P3:24}[priority],open=rnd(100)<10,miss=rnd(100)<(queue==="Devices"?40:18),hours=open?"":miss?target+1+rnd(target*2):rnd(target+1),reopened=!open&&rnd(100)<9?1:0;rows.push([i,month,queue,priority,open?"Open":"Resolved",hours,target,reopened].join(","));}return rows.join("\r\n")+"\r\n";}
+return {get,sizes};});

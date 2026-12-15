@@ -109,3 +109,7 @@ CI covers the original PBIP consistency check, SQLite warehouse and restore dril
 Synthetic educational data, not real employer or customer records. No external dataset redistribution, Kaggle publication, production DB access, Oracle runtime verification or Power BI Desktop test is claimed. The optional external notebook stays separate from SLA metrics. The original generator build.py can overwrite generated Power BI files; run only in a copy.
 
 [Portfolio](https://vivekp088.github.io/) · [Original benchmark](benchmark.csv) · [Architecture](docs/architecture.md)
+
+## Data library
+
+Open [site/datasets.html](site/datasets.html) for the original 600-ticket benchmark, generated 5,000 and 20,000-ticket teaching files, direct dashboard links and an import walkthrough. The public UCI dataset (Amaral, Fantinato & Peres, 2018, DOI 10.24432/C57S4H, CC BY 4.0) is processed separately with `prepare_uci.py` into an incident-level CSV for Power BI. Latest valid update per incident; ties retain the last input row, missing/invalid update times are excluded, and elapsed hours are wall-clock rather than business hours. Source SLA flags are preserved without assigning synthetic targets. The public adapter is tested with a fixture; actual full UCI execution must be verified separately.
