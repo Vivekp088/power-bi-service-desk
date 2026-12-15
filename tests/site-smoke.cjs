@@ -1,5 +1,6 @@
 const pw=require("playwright"),chromium=pw[process.env.TEST_BROWSER||"chromium"],assert=require("node:assert/strict"),fs=require("node:fs");
-(async()=>{const b=await chromium.launch({executablePath:process.env.LOCAL_CHROME||undefined,args:process.env.TEST_BROWSER==="webkit"?[]:["--no-sandbox"]});try{const p=await b.newPage({viewport:{width:1280,height:800}}),errors=[];p.on("pageerror",e=>errors.push(e.message));await p.goto(process.env.BI_URL||"http://127.0.0.1:8765/");await p.waitForFunction(()=>document.querySelector("#tickets").textContent==="600");
+(async()=>{const b=await chromium.launch({executablePath:process.env.LOCAL_CHROME||undefined,args:process.env.TEST_BROWSER==="webkit"?[]:["--no-sandbox"]});try{const p=await b.newPage({viewport:{width:1280,height:800}}),errors=[];p.on("pageerror",e=>errors.push(e.message));await p.goto(process.env.BI_URL||"http://127.0.0.1:8765/");await p.waitForFunction(()=>document.querySelector("#tickets").textContent==="600");assert.equal(await p.innerText("#gap-total"),"70 more on time");await p.click("#see-misses");assert.match(await p.innerText("#detailcount"),/124/);await p.selectOption("#detail","all");await p.click('[data-page="executive"]');
+
 {
  const pending=p.waitForEvent('download');
  await p.click('#brief-download');

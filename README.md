@@ -1,6 +1,6 @@
 <div align="center">
 
-# Service Desk Analytics & Intelligence
+# Service Desk Insights
 
 **From support tickets to database-backed operational decisions.**
 
@@ -15,7 +15,11 @@ Vivek Patel · Business intelligence · Data engineering · Database administrat
 
 [Architecture](docs/architecture.md) · [DBA labs](docs/database-labs.md) · [Kaggle guide](docs/kaggle.md) · [EDA notebook](notebooks/01_service_desk_eda.ipynb) · [SQL exercises](sql/analysis.sql)
 
-[Launch app](https://vivekp088.github.io/work/bi/) · [Field guide](https://vivekp088.github.io/work/bi/guide.html) · [All applications](https://vivekp088.github.io/apps/)
+[Launch app](https://vivekp088.github.io/work/bi/) · [Field guide](https://vivekp088.github.io/work/bi/guide.html)
+
+Find which queue missed the most service targets. Set a goal and see exactly how many tickets separate it from the current result.
+
+[FAQ](https://vivekp088.github.io/work/bi/guide.html#faq) · [Download source](https://github.com/Vivekp088/power-bi-service-desk/archive/refs/heads/main.zip)
 
 </div>
 
@@ -25,7 +29,7 @@ Choose **Service brief · TXT** to download a dated plain-text snapshot of the c
 
 I built Service Desk Analytics & Intelligence to investigate how support-ticket data can inform operational decisions through validated data pipelines, relational databases and business intelligence reporting. The project combines a 600-ticket synthetic benchmark, SQL warehouse, Python, Streamlit, Jupyter and an editable Power BI report to analyze service-level compliance, unresolved workload and queue performance. Its purpose is to make metrics reproducible across tools while documenting data limitations and database administration practices.
 
-## Analytics report book v2.1
+## Interactive analysis
 
 Run `python -m http.server 8080 --bind 127.0.0.1 --directory site` and open http://127.0.0.1:8080. Use executive, SLA, ticket and data-quality pages; filter by queue, priority and opening cohort; inspect priority heatmaps and target sensitivity; download filtered CSV or import a schema-compatible unquoted CSV locally. Streamlit now exports the canonical schema accepted by the browser. New SQLite warehouses record a normalized dataset identity and distinguish the benchmark-equivalent dataset from unverified imports. [Methods and database lab](site/guide.html). The browser uses JavaScript, not embedded Power BI or SQL execution; its metrics are checked against SQLite across 140 filter combinations. The Streamlit app and database labs run separately. See the [engineering failure journal](docs/failure-journal.md).
 
@@ -108,7 +112,7 @@ CI covers the original PBIP consistency check, SQLite warehouse and restore dril
 
 Synthetic educational data, not real employer or customer records. No external dataset redistribution, Kaggle publication, production DB access, Oracle runtime verification or Power BI Desktop test is claimed. The optional external notebook stays separate from SLA metrics. The original generator build.py can overwrite generated Power BI files; run only in a copy.
 
-[Portfolio](https://vivekp088.github.io/) · [Original benchmark](benchmark.csv) · [Architecture](docs/architecture.md)
+[Original benchmark](benchmark.csv) · [Architecture](docs/architecture.md)
 
 ## Data library
 
