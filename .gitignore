@@ -1,3 +1,12 @@
 .pbi/
 *.pbix
 *.abf
+*.sqlite
+*.sqlite-*
+*.dump
+.venv/
+.env
+__pycache__/
+.ipynb_checkpoints/
+kaggle-upload/
+notebooks/*executed.ipynb

@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: service_desk
+      POSTGRES_USER: lab_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a local lab password}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pg_lab:/var/lib/postgresql/data
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab_owner -d service_desk"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+volumes:
+  pg_lab:
