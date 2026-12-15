@@ -44,3 +44,5 @@ $("export").addEventListener("click",()=>{const u=URL.createObjectURL(new Blob([
   setTimeout(()=>URL.revokeObjectURL(link.href),5000);
  });
 })();
+
+{const name=new URLSearchParams(location.search).get("sample");if(name&&Object.hasOwn(AnalyticsSamples.sizes,name)){epoch++;data=E.parse(AnalyticsSamples.get(name));$("origin").textContent="Synthetic "+name+" dataset";setOptions();$("detail").value="all";render();msg("Loaded "+data.length+" synthetic tickets.");}}
