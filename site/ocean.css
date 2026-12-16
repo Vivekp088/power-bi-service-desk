@@ -1,0 +1,342 @@
+:root {
+  --bg: #edf3f8;
+  --ink: #152d46;
+  --muted: #445d73;
+  --line: #ccdae8;
+  --accent: #075e69;
+  --gold: #5ad3c0;
+  --navy: #132d48;
+  --base: #edf3f8;
+  --card: #fff;
+  --type: #152d46;
+  --key: #065d68;
+  --rule: #ccdae8;
+}
+body header,
+.field header,
+.reportbook header {
+  background: #102942;
+  color: white;
+  max-width: none;
+  display: flex;
+  align-items: center;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  padding: 19px 4vw;
+  margin: 0;
+}
+body header a,
+body header a.brand,
+.field header a {
+  color: #c1fbf1;
+  text-decoration: none;
+  font: 600 0.94rem system-ui;
+}
+body header a:first-child,
+.reportbook header .brand {
+  border: 0;
+  padding: 0;
+  margin-right: auto;
+  color: white;
+  font: 800 1.15rem system-ui;
+  letter-spacing: -0.02em;
+}
+body header a:hover {
+  text-decoration: underline;
+}
+nav.tracks,
+.field main,
+.reportbook main {
+  width: 100%;
+  max-width: none;
+  padding: clamp(14px, 2vw, 32px) 4vw;
+}
+nav.tracks {
+  padding-bottom: 0;
+}
+nav.tracks a {
+  box-shadow: 0 4px 12px #17355606;
+}
+nav.tracks a:nth-last-child(2) {
+  background: #e8e8ff;
+  color: #343481;
+  border-color: #bdbde5;
+}
+.reportbook .slicers,
+.reportbook .report-page,
+.reportbook .metrics,
+.reportbook .chartgrid {
+  border-radius: 14px;
+  overflow: hidden;
+}
+.reportbook .report-page {
+  padding: clamp(12px, 1.5vw, 26px);
+}
+.reportbook .report-tabs {
+  gap: 5px;
+  border: 0;
+}
+.reportbook .report-tabs button {
+  background: transparent;
+  border-radius: 9px;
+  color: #324c65;
+  border: none;
+}
+.reportbook .report-tabs button[aria-pressed="true"] {
+  color: white;
+  background: #153653;
+}
+.reportbook .metrics article {
+  background: #f1f7fa;
+}
+.reportbook .metrics article:nth-child(4) {
+  background: #e1f6f3;
+}
+.reportbook .chartgrid article {
+  background: #fff;
+}
+.reportbook .slicers {
+  border-top: 4px solid #087f83;
+}
+.reportbook .goalcard {
+  background: linear-gradient(115deg, #e2f6f3, #eaeafe);
+  color: #153653;
+  border: 1px solid #cbdfed;
+  border-radius: 12px;
+}
+.goalcard h2,
+.goalcard strong {
+  font-family: system-ui;
+  letter-spacing: -0.035em;
+}
+.goalcard input,
+.reportbook #factor {
+  accent-color: #09686a;
+}
+.goalcard p {
+  color: #355064;
+}
+.reportbook .tag,
+.tag {
+  background: #dff7ee;
+  color: #11584f;
+  border-color: #addfd8;
+}
+.reportbook .kicker,
+.kicker,
+.reportbook .metrics small {
+  color: #115964;
+}
+.reportbook .imports button {
+  background: #153653;
+  color: white;
+}
+.reportbook .slicers #reset {
+  background: #09686a;
+  color: white;
+}
+.editGrid,
+.charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.editGrid > * {
+  min-width: 0;
+}
+#editor {
+  background: #0e2339;
+  color: #d3fbec;
+  padding: 16px;
+  font:
+    15px/1.7 ui-monospace,
+    monospace;
+  min-height: 275px;
+  margin: 8px 0 15px;
+  tab-size: 2;
+  border: 0;
+}
+.field button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#console {
+  max-height: 440px;
+  overflow: auto;
+}
+.charts article,
+#visuals article {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(12px, 1.4vw, 22px);
+  background: white;
+}
+#visuals h2 {
+  font-size: 1.3rem;
+  letter-spacing: -0.03em;
+}
+#visuals article h3 {
+  font-size: 1rem;
+  margin: 0 0 14px;
+}
+#visuals .stack {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px;
+  text-align: left;
+  width: 100%;
+  padding: 8px;
+  background: #fff;
+  border: 0;
+  border-radius: 8px;
+  color: #1b3b57;
+}
+.stack svg,
+.stack span:last-child {
+  grid-column: 1/-1;
+  width: 100%;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.stack svg {
+  height: 14px;
+  border-radius: 4px;
+}
+#visuals .stack:hover,
+.months button:hover {
+  background: #e0f2f1;
+}
+#trend svg {
+  width: 100%;
+}
+.months {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.months button {
+  background: #eef4fa;
+  border: 0;
+  color: #254463;
+  font-size: 0.8rem;
+  padding: 9px;
+}
+#matrix {
+  overflow: auto;
+}
+#matrix table {
+  min-width: 340px;
+  width: 100%;
+  border-spacing: 3px;
+  border-collapse: separate;
+}
+#matrix td {
+  border-radius: 6px;
+  text-align: center;
+  padding: 12px;
+}
+.low {
+  background: #e4f3fa;
+}
+.mid {
+  background: #b2cfef;
+  color: #112b46;
+}
+.high {
+  background: #45489c;
+  color: white;
+}
+#files {
+  margin: 24px 0 12px;
+  border-radius: 16px;
+  padding: clamp(16px, 2vw, 34px);
+  background: #102942;
+  color: white;
+}
+#files p {
+  color: #c6d6e5;
+}
+#files h2 {
+  color: white;
+}
+.downloads {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: 10px;
+}
+.downloads a {
+  color: #a5f2e3;
+  background: #193c59;
+  padding: 14px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.downloads a:hover {
+  text-decoration: underline;
+}
+.downloads span {
+  display: block;
+  color: #d8e9fb;
+  font: 400 0.84rem/1.5 system-ui;
+}
+:focus-visible {
+  outline: 3px solid #00767c;
+  outline-offset: 3px;
+}
+@media (max-width: 1080px) {
+  .charts,
+  .editGrid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .reportbook .report-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reportbook .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .reportbook .imports {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .reportbook main,
+  nav.tracks,
+  .field main {
+    padding: 12px;
+  }
+  .reportbook .report-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .reportbook .filters,
+  .reportbook .imports {
+    gap: 6px;
+  }
+  .reportbook .imports label {
+    grid-column: 1/-1;
+  }
+  .reportbook .report-tabs button {
+    padding: 9px 5px;
+  }
+  .reportbook .slicers {
+    padding: 12px;
+  }
+  .reportbook .metrics strong {
+    font-size: 1.38rem;
+  }
+  .reportbook .metrics article {
+    padding: 12px;
+  }
+  .field section {
+    padding: 13px;
+  }
+}
+@media print {
+  #files,
+  .tracks,
+  header {
+    display: none !important;
+  }
+}

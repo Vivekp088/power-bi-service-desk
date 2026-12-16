@@ -4,7 +4,7 @@
 
 Follow a ticket from raw CSV to a verified warehouse, a predictive model and a decision.
 
-[Build the data pipeline](https://vivekp088.github.io/work/bi/pipeline.html) · [Local exercise](https://vivekp088.github.io/work/bi/pipeline.html#bench)
+[Build the data pipeline](https://vivekp088.github.io/work/bi/pipeline.html) · [Run SQL and Python](https://vivekp088.github.io/work/bi/code.html) · [Visual analysis](https://vivekp088.github.io/work/bi/#visuals) · [Download files](https://vivekp088.github.io/work/bi/#files)
 
 **From support tickets to database-backed operational decisions.**
 
@@ -35,7 +35,7 @@ I built Service Desk Analytics & Intelligence to investigate how support-ticket 
 
 ## Interactive analysis
 
-Run `python -m http.server 8080 --bind 127.0.0.1 --directory site` and open http://127.0.0.1:8080. Use executive, SLA, ticket and data-quality pages; filter by queue, priority and opening cohort; inspect priority heatmaps and target sensitivity; download filtered CSV or import a schema-compatible unquoted CSV locally. Streamlit now exports the canonical schema accepted by the browser. New SQLite warehouses record a normalized dataset identity and distinguish the benchmark-equivalent dataset from unverified imports. [Methods and database lab](site/guide.html). The browser uses JavaScript, not embedded Power BI or SQL execution; its metrics are checked against SQLite across 140 filter combinations. The Streamlit app and database labs run separately. See the [engineering failure journal](docs/failure-journal.md).
+Run `python -m http.server 8080 --bind 127.0.0.1 --directory site` and open http://127.0.0.1:8080. Use executive, SLA, ticket and data-quality pages; filter by queue, priority and opening cohort; inspect priority heatmaps and target sensitivity; download filtered CSV or import a schema-compatible unquoted CSV locally. Streamlit now exports the canonical schema accepted by the browser. New SQLite warehouses record a normalized dataset identity and distinguish the benchmark-equivalent dataset from unverified imports. [Methods and database lab](site/guide.html). The dashboard renders its own charts in JavaScript. Select a queue or month, then inspect the matching tickets. The query studio runs editable examples against the original benchmark independently of report filters. SQLite runs locally through sql.js and the Python exercises use Skulpt, a subset of Python 3. Use the notebook for pandas and other full Python packages. Both browser runtimes and their licenses are bundled in site/lib. The Streamlit app and database labs run separately. See the [engineering failure journal](docs/failure-journal.md).
 
 ## Launch the application
 
@@ -128,5 +128,17 @@ After loading SQLite, run the [resolution-time notebook](notebooks/03_resolution
 
 ```sh
 python -m pip install openpyxl
+python warehouse.py
 python analysis_pack.py
+python package_reports.py
+python -m unittest -v test_packaged_reports
 ```
+
+### Check a result across tools
+
+1. Run the queue workload exercise in SQL and again in Python. Applications should have 164 tickets. Filter the visual report to Applications and verify that 149 are resolved and 15 remain open.
+2. Extract [PowerBI.zip](site/files/PowerBI.zip) with its folder structure intact. Open ServiceDesk.pbip in Power BI Desktop. Check the queue totals against the browser report.
+3. Open the [Tableau starter](site/files/ServiceDesk.twbx) and inspect workload by queue, monthly intake and mean resolution hours. If prompted for the text connection, select [tableau.csv](site/files/tableau.csv). To use the unpackaged TWB, place this CSV under Data next to the workbook.
+4. Compare the [Excel detail sheet](site/files/operations.xlsx) against the SQLite ticket_detail view. Count ticket IDs for volume. Count nonblank hours for resolved work.
+
+Rebuild downloads from a clean benchmark checkout. The automated package tests validate archive contents, data consistency and worksheet structure. Desktop rendering needs a separate check in each BI application.

@@ -1,0 +1,119 @@
+<?xml version='1.0' encoding='utf-8'?>
+<workbook version="18.1" original-version="18.1" source-build="2023.1.0 (20231.23.0310.1044)" xmlns:user="http://www.tableausoftware.com/xml/user">
+  <datasources>
+    <datasource caption="Service tickets" inline="true" name="desk" version="18.1">
+      <connection class="textscan" directory="Data" filename="tableau.csv" separator="," header="yes" text-qualifier="&quot;" charset="UTF-8">
+        <relation name="tableau" table="[tableau.csv]" type="table">
+          <columns header="yes" outcome="6">
+            <column datatype="integer" name="ticket_id" ordinal="0" />
+            <column datatype="string" name="month_key" ordinal="1" />
+            <column datatype="string" name="queue_name" ordinal="2" />
+            <column datatype="string" name="priority_code" ordinal="3" />
+            <column datatype="string" name="status" ordinal="4" />
+            <column datatype="integer" name="hours" ordinal="5" />
+            <column datatype="integer" name="target_hours" ordinal="6" />
+            <column datatype="integer" name="reopened" ordinal="7" />
+            <column datatype="integer" name="within_target" ordinal="8" />
+          </columns>
+        </relation>
+      </connection>
+      <column name="[ticket_id]" datatype="integer" role="measure" type="quantitative" />
+      <column name="[month_key]" datatype="string" role="dimension" type="nominal" />
+      <column name="[queue_name]" datatype="string" role="dimension" type="nominal" />
+      <column name="[priority_code]" datatype="string" role="dimension" type="nominal" />
+      <column name="[status]" datatype="string" role="dimension" type="nominal" />
+      <column name="[hours]" datatype="integer" role="measure" type="quantitative" />
+      <column name="[target_hours]" datatype="integer" role="measure" type="quantitative" />
+      <column name="[reopened]" datatype="integer" role="measure" type="quantitative" />
+      <column name="[within_target]" datatype="integer" role="measure" type="quantitative" />
+    </datasource>
+  </datasources>
+  <worksheets>
+    <worksheet name="Workload by queue">
+      <table>
+        <view>
+          <datasources>
+            <datasource name="desk" caption="Service tickets" />
+          </datasources>
+          <datasource-dependencies datasource="desk">
+            <column name="[queue_name]" datatype="string" role="dimension" type="nominal" />
+            <column name="[ticket_id]" datatype="integer" role="measure" type="quantitative" />
+            <column-instance column="[queue_name]" derivation="None" name="[none:queue_name:nk]" pivot="key" type="nominal" />
+            <column-instance column="[ticket_id]" derivation="Count" name="[cnt:ticket_id:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+          </pane>
+        </panes>
+        <rows>[desk].[none:queue_name:nk]</rows>
+        <cols>[desk].[cnt:ticket_id:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="Monthly intake">
+      <table>
+        <view>
+          <datasources>
+            <datasource name="desk" caption="Service tickets" />
+          </datasources>
+          <datasource-dependencies datasource="desk">
+            <column name="[month_key]" datatype="string" role="dimension" type="nominal" />
+            <column name="[ticket_id]" datatype="integer" role="measure" type="quantitative" />
+            <column-instance column="[month_key]" derivation="None" name="[none:month_key:nk]" pivot="key" type="nominal" />
+            <column-instance column="[ticket_id]" derivation="Count" name="[cnt:ticket_id:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Line" />
+          </pane>
+        </panes>
+        <rows>[desk].[cnt:ticket_id:qk]</rows>
+        <cols>[desk].[none:month_key:nk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="Mean resolution hours">
+      <table>
+        <view>
+          <datasources>
+            <datasource name="desk" caption="Service tickets" />
+          </datasources>
+          <datasource-dependencies datasource="desk">
+            <column name="[priority_code]" datatype="string" role="dimension" type="nominal" />
+            <column name="[hours]" datatype="integer" role="measure" type="quantitative" />
+            <column-instance column="[priority_code]" derivation="None" name="[none:priority_code:nk]" pivot="key" type="nominal" />
+            <column-instance column="[hours]" derivation="Avg" name="[avg:hours:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+          </pane>
+        </panes>
+        <rows>[desk].[none:priority_code:nk]</rows>
+        <cols>[desk].[avg:hours:qk]</cols>
+      </table>
+    </worksheet>
+  </worksheets>
+  <windows>
+    <window class="worksheet" name="Workload by queue" />
+    <window class="worksheet" name="Monthly intake" />
+    <window class="worksheet" name="Mean resolution hours" />
+  </windows>
+</workbook>

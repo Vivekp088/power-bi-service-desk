@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';script-src 'self';connect-src 'self';style-src 'self';frame-src 'self';base-uri 'none';form-action 'none'"
+    />
+    <title>Query studio · Service Desk Data Lab</title>
+    <link rel="stylesheet" href="field.css" />
+    <link rel="stylesheet" href="ocean.css" />
+    <script defer src="data.js"></script>
+    <script defer src="engine.js"></script>
+    <script defer src="code.js"></script>
+  </head>
+  <body class="field">
+    <header>
+      <a href="index.html">← Service Desk Data Lab</a
+      ><a href="index.html#visuals">Visual analysis</a><a href="pipeline.html">Pipeline</a
+      ><a href="index.html#files">Downloads</a>
+    </header>
+    <main>
+      <small>QUERY STUDIO / 600 SYNTHETIC TICKETS</small>
+      <h1>Ask the data.</h1>
+      <p>
+        Choose an exercise. Edit the code and run it against the original benchmark. Try to explain
+        the result before switching languages.
+      </p>
+      <div class="bar">
+        <button id="sql" aria-pressed="true">SQL · SQLite</button
+        ><button id="python" aria-pressed="false">Python · Skulpt</button
+        ><label
+          >Exercise
+          <select id="exercise">
+            <option>Queue workload</option>
+            <option>Resolution time</option>
+            <option>Open backlog</option>
+          </select></label
+        >
+      </div>
+      <div class="editGrid">
+        <section>
+          <h2 id="prompt">Which queue has the most tickets?</h2>
+          <label for="editor" id="language">SQL editor</label>
+          <textarea
+            id="editor"
+            rows="13"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            autocorrect="off"
+            maxlength="12000"
+          ></textarea>
+          <div class="bar">
+            <button class="primary" id="run">Run code</button
+            ><button id="stop" disabled>Stop</button><button id="reset">Reset example</button
+            ><button id="download">Save code</button>
+          </div>
+          <p>Ctrl or ⌘ + Enter to run. Edits stay in memory until you leave this page.</p>
+        </section>
+        <section>
+          <h2>Results</h2>
+          <output id="status">Ready to run</output>
+          <div class="scroll" tabindex="0" role="region" aria-label="Query output">
+            <table id="result"></table>
+          </div>
+          <pre id="console" hidden></pre>
+          <details>
+            <summary>Check the benchmark answer</summary>
+            <p id="answer"></p>
+          </details>
+          <p id="hint"></p>
+        </section>
+      </div>
+      <details open>
+        <summary>Explore the schema</summary>
+        <p>
+          Use <code>ticket_detail</code> in SQL or the list of dictionaries <code>tickets</code> in
+          Python. Each ticket has these fields.
+        </p>
+        <pre>
+ticket_id   month_key    queue_name   priority_code
+status      hours        target_hours reopened   within_target</pre>
+        <p>
+          Hours are missing for open work. Reopened and within_target are 0 or 1. Filter to resolved
+          rows before computing compliance. SQLite also includes ticket_fact, queue_dim,
+          priority_dim, month_dim and queue_kpi.
+        </p>
+        <p>
+          Each run starts fresh in an isolated browser worker. Use your own code. Skip passwords and
+          confidential data. For pandas or additional libraries, use the
+          <a href="files/03_resolution_model.ipynb" download>Jupyter notebook</a> and
+          <a href="https://github.com/Vivekp088/power-bi-service-desk">project files</a>.
+        </p>
+      </details>
+    </main>
+  </body>
+</html>

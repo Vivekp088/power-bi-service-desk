@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob:; connect-src 'none'; base-uri 'none';form-action 'none'"><title>Isolated exercise</title></head><body><script>
+/* The parent provides a fixed runtime and one private reply port. This document has an opaque origin. */
+window.addEventListener("message", event=>{
+ if(self===parent||self.origin!=="null"||event.origin!==location.origin||event.source!==parent||!event.ports[0])return;
+ const reply=event.ports[0];
+ const url=URL.createObjectURL(new Blob([event.data.source],{type:"text/javascript"}));
+ const task=new Worker(url);
+ URL.revokeObjectURL(url);
+ task.onmessage=e=>{task.terminate();reply.postMessage(e.data)};
+ task.onerror=e=>{task.terminate();reply.postMessage({error:e.message||"Worker failed"})};
+ task.postMessage(event.data.input);
+},{once:true});
+</script></body></html>

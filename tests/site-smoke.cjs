@@ -18,6 +18,17 @@ const pw = require("playwright"),
         const [d] = await Promise.all([p.waitForEvent("download"), p.click(selector)]);
         assert(await d.path());
       };
+      await p.goto(new URL("code.html", process.env.BI_URL || "http://127.0.0.1:8765/").href);
+      for (const lang of ["sql", "python"]) {
+        await p.click("#" + lang);
+        for (const [index, expected] of [/Applications\s+164/, /545\s+10.7/, /55/].entries()) {
+          await p.selectOption("#exercise", { index });
+          await p.click("#run");
+          await p.waitForSelector("#run:enabled");
+          assert.match(await p.innerText(lang === "sql" ? "#result" : "#console"), expected);
+        }
+      }
+      assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await p.goto(new URL("pipeline.html", process.env.BI_URL || "http://127.0.0.1:8765/").href);
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.match(await p.innerText("#score"), /5.29/);
@@ -36,6 +47,11 @@ const pw = require("playwright"),
     p.on("pageerror", (e) => errors.push(e.message));
     await p.goto(process.env.BI_URL || "http://127.0.0.1:8765/");
     await p.waitForFunction(() => document.querySelector("#tickets").textContent === "600");
+    await p.click('[data-page="visuals"]');
+    await p.locator("#distribution button").first().click();
+    assert.equal(await p.inputValue("#queue"), "Applications");
+    await p.click("#reset");
+    await p.click('[data-page="executive"]');
     assert.equal(await p.innerText("#gap-total"), "70 more on time");
     await p.click("#see-misses");
     assert.match(await p.innerText("#detailcount"), /124/);
