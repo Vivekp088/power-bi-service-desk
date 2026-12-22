@@ -22,3 +22,14 @@ class BrowserMetrics(unittest.TestCase):
                     for actual,expected in ((m["sla"],100*w/r if r else None),(m["reopened"],100*reopen/r if r else None),(m["avg"],avg)):
                         if expected is None:self.assertIsNone(actual)
                         else:self.assertAlmostEqual(actual,expected)
+
+    def test_packaged_holdout(self):
+        from analysis_pack import evaluate, extract
+        rows = extract(ROOT / "site" / "files" / "warehouse.sqlite")
+        self.assertEqual(len(rows), 600)
+        self.assertEqual(evaluate(rows), [
+            ("Baseline", "2026-06", 479, 66, 6.6515),
+            ("priority_code", "2026-06", 479, 66, 5.2879),
+            ("queue_name", "2026-06", 479, 66, 6.7727),
+            ("priority_code+queue_name", "2026-06", 479, 66, 5.3561),
+        ])

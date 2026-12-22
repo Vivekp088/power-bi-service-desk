@@ -38,6 +38,7 @@
           ><button id="bad">Test duplicate ID</button><button id="restore">Restore example</button
           ><button class="primary" id="csv">Export clean CSV</button>
         </div>
+        <p id="source"></p>
         <output id="quality"></output><a href="datasets.html">Schema and practice files →</a>
       </section>
       <section>
@@ -103,6 +104,16 @@
             <option value="both">Queue and priority</option>
           </select></label
         ><output id="score"></output>
+        <p id="errors"></p>
+        <details>
+          <summary>How to read this comparison</summary>
+          <p>Only queue and priority can group tickets. Each group predicts the median resolution
+            time of earlier resolved tickets. Reopening, compliance and final status never serve
+            as predictors. The baseline uses one median for everyone.</p>
+          <p>MAE averages the absolute misses. P90 is the smallest error covering at least 90%
+            of the test tickets. A smaller error on one month cannot establish an improvement
+            in service levels.</p>
+        </details>
         <p>
           New groups use the global training median. Open tickets are excluded, which can bias the
           result toward shorter waits. No resolution timestamps are available to validate what was
