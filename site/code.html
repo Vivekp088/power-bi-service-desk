@@ -55,13 +55,24 @@
           <div class="bar">
             <button class="primary" id="run">Run code</button
             ><button id="stop" disabled>Stop</button><button id="reset">Reset example</button
-            ><button id="download">Save code</button>
+            ><button id="download">Download code</button>
           </div>
-          <p>Ctrl or ⌘ + Enter to run. Edits stay in memory until you leave this page.</p>
+          <p>Ctrl or ⌘ + Enter to run. Editing stops the current run.</p>
+          <details>
+            <summary>Keep a draft in this tab</summary>
+            <p>Save one copy per exercise and language across reloads. Use practice code only.
+              Reset restores the example and leaves your saved copy intact.</p>
+            <div class="bar">
+              <button id="save">Save draft</button>
+              <button id="resume">Load draft</button>
+              <button id="discard">Delete draft</button>
+            </div>
+            <output id="draft"></output>
+          </details>
         </section>
         <section>
           <h2>Results</h2>
-          <output id="status">Ready to run</output>
+          <output id="status" aria-live="polite">Ready to run</output>
           <div class="scroll" tabindex="0" role="region" aria-label="Query output">
             <table id="result"></table>
           </div>
@@ -88,7 +99,9 @@ status      hours        target_hours reopened   within_target</pre>
           priority_dim, month_dim and queue_kpi.
         </p>
         <p>
-          Each run starts fresh in an isolated browser worker. Use your own code. Skip passwords and
+          Each run starts fresh in an isolated browser worker. Allow up to 30 seconds to load
+          and 7.5 seconds to run. The editor accepts 12,000 characters. SQL shows up to 100 rows
+          and 30 columns, with 300 characters per cell. Python output stops at 16,000 characters. Use your own code. Skip passwords and
           confidential data. For pandas or additional libraries, use the
           <a href="files/03_resolution_model.ipynb" download>Jupyter notebook</a> and
           <a href="https://github.com/Vivekp088/power-bi-service-desk">project files</a>.

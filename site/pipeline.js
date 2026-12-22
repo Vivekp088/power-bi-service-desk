@@ -1,6 +1,7 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 let rows = [];
+let request = 0;
 function median(x) {
   const a = [...x].sort((a, b) => a - b);
   return (a[Math.floor((a.length - 1) / 2)] + a[Math.floor(a.length / 2)]) / 2;
@@ -63,6 +64,7 @@ function model() {
   const train = resolved.filter((r) => r.month < latest),
     test = resolved.filter((r) => r.month === latest);
   if (!train.length || !test.length) {
+    $("errors").textContent = "";
     $("score").textContent = "Need resolved tickets in both the final month and an earlier month.";
     return;
   }
@@ -70,13 +72,23 @@ function model() {
     base = median(train.map((r) => r.hours)),
     pred = new Map();
   for (const [k, g] of group(train, key)) pred.set(k, median(g.map((r) => r.hours)));
+  const errors = [];
+  let fallback = 0;
   let baseline = 0,
     error = 0;
   for (const [k, g] of group(test, key))
     for (const r of g) {
       baseline += Math.abs(r.hours - base);
-      error += Math.abs(r.hours - (pred.get(k) ?? base));
+      if (!pred.has(k)) fallback++;
+      const miss = Math.abs(r.hours - (pred.get(k) ?? base));
+      error += miss;
+      errors.push(miss);
     }
+  errors.sort((a, b) => a - b);
+  const p90 = errors[Math.ceil(errors.length * 0.9) - 1];
+  $("errors").textContent =
+    "Absolute error · Median " + median(errors).toFixed(2) + " h · P90 " + p90.toFixed(2) +
+    " h · " + fallback + " used the fallback · " + (rows.length - resolved.length) + " open excluded";
   $("score").textContent =
     train.length +
     " training / " +
@@ -92,10 +104,11 @@ function model() {
       ? "Grouping reduced error on this split."
       : "Grouping did not improve on the baseline.");
 }
-function load(text) {
+function load(text, source) {
   try {
     const valid = ServiceDesk.parse(text);
     rows = valid;
+    $("source").textContent = source;
     $("quality").textContent =
       rows.length +
       " unique tickets · 8 columns · " +
@@ -115,16 +128,25 @@ $("feature").onchange = model;
 $("file").onchange = async (e) => {
   const f = e.target.files[0];
   if (!f) return;
+  const id = ++request;
+  e.target.value = "";
   try {
     if (f.size > 2097152) throw Error();
-    load(await f.text());
+    const text = await f.text();
+    if (id === request) load(text, "Local CSV · Current session");
   } catch {
-    $("quality").textContent = "Cannot read file. Use a CSV under 2 MiB.";
+    if (id === request) $("quality").textContent = "Use a readable CSV up to 2 MiB. Keeping " + rows.length + " previous rows.";
   }
-  e.target.value = "";
 };
-$("bad").onclick = () => load(ServiceDesk.csv([rows[0], rows[0]]));
-$("restore").onclick = () => load(SERVICE_DESK_CSV);
+$("bad").onclick = () => {
+  ++request;
+  load(ServiceDesk.csv([rows[0], rows[0]]), "Duplicate test");
+};
+function restore() {
+  ++request;
+  load(SERVICE_DESK_CSV, "Practice dataset · 600 synthetic tickets · Jan–Jun 2026");
+}
+$("restore").onclick = restore;
 $("csv").onclick = () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([ServiceDesk.csv(rows)], { type: "text/csv" }));
@@ -132,4 +154,4 @@ $("csv").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
-load(SERVICE_DESK_CSV);
+restore();

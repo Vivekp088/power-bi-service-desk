@@ -39,9 +39,46 @@ let lang = "sql",
 function key() {
   return lang + $("exercise").selectedIndex;
 }
+function draftKey() {
+  return "service-desk:studio:v1:" + key();
+}
+function draftState(message = "") {
+  try {
+    const saved = sessionStorage.getItem(draftKey());
+    $("resume").disabled = $("discard").disabled = saved === null;
+    $("draft").textContent = message || (saved === null ? "No saved draft." : "Draft available.");
+  } catch {
+    $("save").disabled = $("resume").disabled = $("discard").disabled = true;
+    $("draft").textContent = "Tab storage unavailable. Download your code instead.";
+  }
+}
+function handleDraft(action) {
+  try {
+    if (action === "save") {
+      sessionStorage.setItem(draftKey(), $("editor").value);
+      draftState("Saved in this tab.");
+    } else if (action === "resume") {
+      const saved = sessionStorage.getItem(draftKey());
+      if (saved === null || saved.length > 12000) return draftState("No usable draft.");
+      const current = $("editor").value;
+      if (drafts.has(key()) && saved !== current && !confirm("Replace your current edits?")) return;
+      drafts.set(key(), saved);
+      select(lang);
+      draftState("Draft loaded. Review it before running.");
+    } else {
+      if (!confirm("Delete the saved copy for this exercise?")) return;
+      sessionStorage.removeItem(draftKey());
+      draftState();
+    }
+  } catch {
+    $("draft").textContent = "Could not update the draft. Download your code to keep a copy.";
+  }
+}
+for (const id of ["save", "resume", "discard"]) $(id).onclick = () => handleDraft(id);
 function stop() {
   if (!active) return;
   clearTimeout(active.timer);
+  active.controller.abort();
   active.port.close();
   active.frame.remove();
   active = null;
@@ -64,19 +101,25 @@ function select(k) {
     : "Skulpt runs a subset of Python 3. Use print() to see results. The first line initializes tickets.";
   $("result").replaceChildren();
   $("console").hidden = true;
+  draftState();
   $("status").textContent = "Ready to run";
 }
-async function asset(url, binary = false) {
-  const r = await fetch(url);
+async function asset(url, signal, binary = false) {
+  const r = await fetch(url, { signal });
   if (!r.ok) throw Error("Could not load " + url);
   return binary ? new Uint8Array(await r.arrayBuffer()) : r.text();
 }
 async function run() {
   if (active) return;
   const code = $("editor").value;
+  if (!code.trim() || code.length > 12000) {
+    $("status").textContent = "Enter 1 to 12,000 characters of code.";
+    return;
+  }
+  const controller = new AbortController();
   const frame = document.createElement("iframe"),
     { port1: port, port2 } = new MessageChannel();
-  const job = (active = { frame, port });
+  const job = (active = { frame, port, controller });
   frame.hidden = true;
   frame.sandbox = "allow-scripts";
   frame.title = "Code execution";
@@ -94,10 +137,10 @@ async function run() {
   try {
     const input = { code, lang },
       libs = lang === "sql" ? ["lib/sql-wasm.js"] : ["lib/skulpt.min.js", "lib/skulpt-stdlib.js"];
-    const source = (await Promise.all([...libs, "execute.js"].map((f) => asset(f)))).join("\n;\n");
+    const source = (await Promise.all([...libs, "execute.js"].map((f) => asset(f, controller.signal)))).join("\n;\n");
     if (lang === "sql")
       [input.wasm, input.db] = await Promise.all(
-        ["lib/sql-wasm.wasm", "files/warehouse.sqlite"].map((f) => asset(f, true)),
+        ["lib/sql-wasm.wasm", "files/warehouse.sqlite"].map((f) => asset(f, controller.signal, true)),
       );
     else
       input.rows = ServiceDesk.parse(SERVICE_DESK_CSV).map((t) => ({
@@ -114,7 +157,7 @@ async function run() {
     if (job !== active) return;
     port.onmessage = ({ data }) => {
       if (job !== active) return;
-      if (data?.error) return finish(String(data.error));
+      if (data?.error) return finish("Check your code. " + String(data.error).slice(0, 600));
       if (typeof data?.output === "string") {
         $("console").hidden = false;
         $("console").textContent = data.output.slice(0, 16000);
@@ -142,10 +185,16 @@ async function run() {
     frame.src = "sandbox.html";
     document.body.append(frame);
   } catch (e) {
-    finish(e.message);
+    finish("Runtime unavailable. Retry when connected. " + e.message);
   }
 }
-$("editor").oninput = () => drafts.set(key(), $("editor").value);
+$("editor").oninput = () => {
+  stop();
+  drafts.set(key(), $("editor").value);
+  $("result").replaceChildren();
+  $("console").hidden = true;
+  $("status").textContent = "Edited. Run to update results.";
+};
 $("editor").onkeydown = (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
     e.preventDefault();
@@ -156,6 +205,7 @@ $("run").onclick = run;
 $("stop").onclick = stop;
 $("exercise").onchange = () => select(lang);
 $("reset").onclick = () => {
+  if (drafts.has(key()) && !confirm("Reset your current edits to the example?")) return;
   drafts.delete(key());
   select(lang);
 };
