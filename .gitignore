@@ -10,3 +10,13 @@ __pycache__/
 .ipynb_checkpoints/
 kaggle-upload/
 notebooks/*executed.ipynb
+
+# Local configuration and generated development files
+.env.*
+!.env.example
+.DS_Store
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+node_modules/
